@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/study_spot.dart';
 import '../models/user_profile.dart';
@@ -9,7 +9,8 @@ class SpotStore extends ChangeNotifier {
 
   List<StudySpot> spots;
   UserProfile profile = UserProfile.demo();
-  bool signedIn = true;
+  bool signedIn = false;
+  bool saidGoodbye = false;
   int tab = 0;
   int spotsAdded = 3;
   String? pendingMapSpotId;
@@ -35,7 +36,7 @@ class SpotStore extends ChangeNotifier {
       profile = profile.copyWith(goalDone: profile.goalDone + 1);
     }
     pendingMapSpotId = spot.id;
-    tab = 0;
+    tab = 1;
     notifyListeners();
   }
 
@@ -58,6 +59,7 @@ class SpotStore extends ChangeNotifier {
 
   void signOut() {
     signedIn = false;
+    saidGoodbye = true;
     notifyListeners();
   }
 
@@ -71,11 +73,8 @@ class SpotStore extends ChangeNotifier {
 }
 
 class StoreScope extends InheritedNotifier<SpotStore> {
-  const StoreScope({
-    super.key,
-    required SpotStore store,
-    required super.child,
-  }) : super(notifier: store);
+  const StoreScope({super.key, required SpotStore store, required super.child})
+    : super(notifier: store);
 
   static SpotStore of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<StoreScope>();
@@ -92,22 +91,24 @@ List<StudySpot> filterSpots(
   bool favoritesOnly = false,
 }) {
   final needle = query.trim().toLowerCase();
-  final matched = spots.where((spot) {
-    if (favoritesOnly && !spot.favorite) return false;
-    if (category != null && spot.category != category) return false;
-    for (final amenity in amenities) {
-      if (!spotHasTag(spot, amenity)) return false;
-    }
-    if (needle.isEmpty) return true;
-    final haystack = [
-      spot.name,
-      spot.area,
-      spot.note,
-      categoryLabel(spot.category),
-      ...spot.tags,
-    ].join(' ').toLowerCase();
-    return haystack.contains(needle);
-  }).toList();
+  final matched =
+      spots.where((spot) {
+        if (favoritesOnly && !spot.favorite) return false;
+        if (category != null && spot.category != category) return false;
+        for (final amenity in amenities) {
+          if (!spotHasTag(spot, amenity)) return false;
+        }
+        if (needle.isEmpty) return true;
+        final haystack =
+            [
+              spot.name,
+              spot.area,
+              spot.note,
+              categoryLabel(spot.category),
+              ...spot.tags,
+            ].join(' ').toLowerCase();
+        return haystack.contains(needle);
+      }).toList();
 
   if (!favoritesOnly) {
     matched.sort((a, b) {

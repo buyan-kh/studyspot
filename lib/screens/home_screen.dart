@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/spot_store.dart';
 import '../models/study_spot.dart';
@@ -79,9 +79,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         onPressed: _openAmenities,
                         icon: Icon(
                           Icons.tune_rounded,
-                          color: _amenities.isEmpty
-                              ? AppColors.muted
-                              : AppColors.coral,
+                          color:
+                              _amenities.isEmpty
+                                  ? AppColors.muted
+                                  : AppColors.coral,
                         ),
                       ),
                     ),
@@ -90,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 92,
+                  height: 108,
                   child: Row(
                     children: [
                       for (final item in _homeCategories)
@@ -99,18 +100,20 @@ class _HomeScreenState extends State<HomeScreen> {
                             label: item.label,
                             icon: item.icon,
                             color: item.color,
-                            selected: item.category != null
-                                ? _category == item.category
-                                : _amenities.isNotEmpty,
+                            selected:
+                                item.category != null
+                                    ? _category == item.category
+                                    : _amenities.isNotEmpty,
                             onTap: () {
                               if (item.category == null) {
                                 _openAmenities();
                                 return;
                               }
                               setState(() {
-                                _category = _category == item.category
-                                    ? null
-                                    : item.category;
+                                _category =
+                                    _category == item.category
+                                        ? null
+                                        : item.category;
                               });
                             },
                           ),
@@ -164,27 +167,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               if (spots.isEmpty)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 120),
-                    child: Text(
-                      'No spots match that search.',
-                      textAlign: TextAlign.center,
-                      style: nunito(
-                        weight: FontWeight.w700,
-                        color: AppColors.muted,
-                      ),
-                    ),
+                const SliverToBoxAdapter(
+                  child: EmptyHint(
+                    icon: Icons.search_off_rounded,
+                    message: 'No spots match that search.',
                   ),
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    0,
+                    16,
+                    nestNavClearance(context),
+                  ),
                   sliver: SliverList.separated(
                     itemCount: spots.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) =>
-                        SpotCard(spot: spots[index]),
+                    itemBuilder:
+                        (context, index) => SpotCard(spot: spots[index]),
                   ),
                 ),
             ],

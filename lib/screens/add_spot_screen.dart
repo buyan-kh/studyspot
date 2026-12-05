@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../data/spot_store.dart';
@@ -43,9 +43,9 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
   }
 
   Future<void> _pinOnMap() async {
-    final pin = await Navigator.of(context).push<Offset>(
-      MaterialPageRoute(builder: (_) => const MapPinScreen()),
-    );
+    final pin = await Navigator.of(
+      context,
+    ).push<Offset>(MaterialPageRoute(builder: (_) => const MapPinScreen()));
     if (pin == null || !mounted) return;
     setState(() {
       _pinFraction = pin;
@@ -59,23 +59,42 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
   Future<void> _addPhoto() async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Photo library'),
-              onTap: () => Navigator.pop(context, ImageSource.gallery),
+      builder:
+          (context) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.line,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: Text(
+                      'Photo library',
+                      style: nunito(size: 16, weight: FontWeight.w800),
+                    ),
+                    onTap: () => Navigator.pop(context, ImageSource.gallery),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.photo_camera_outlined),
+                    title: Text(
+                      'Camera',
+                      style: nunito(size: 16, weight: FontWeight.w800),
+                    ),
+                    onTap: () => Navigator.pop(context, ImageSource.camera),
+                  ),
+                ],
+              ),
             ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Camera'),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
-            ),
-          ],
-        ),
-      ),
+          ),
     );
     if (source == null || !mounted) return;
     try {
@@ -101,7 +120,8 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
     final location = _location.text.trim();
     setState(() {
       _nameError = name.isEmpty ? 'Add a spot name.' : null;
-      _locationError = location.isEmpty ? 'Add a location or drop a pin.' : null;
+      _locationError =
+          location.isEmpty ? 'Add a location or drop a pin.' : null;
       _categoryError = _category == null ? 'Choose a category.' : null;
     });
     if (name.isEmpty || location.isEmpty || _category == null) return;
@@ -139,9 +159,9 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
       _categoryError = null;
     });
     store.addSpot(spot);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Added $name')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Added $name')));
   }
 
   @override
@@ -163,7 +183,11 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                       children: [
                         Text(
                           'Add a Study Spot',
-                          style: nunito(size: 28, weight: FontWeight.w800, height: 1.05),
+                          style: nunito(
+                            size: 28,
+                            weight: FontWeight.w800,
+                            height: 1.05,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -241,24 +265,31 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                 ),
               const SizedBox(height: 16),
               const FieldLabel('Category'),
-              Row(
-                children: [
-                  for (final category in SpotCategory.values)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: _ChoiceTile(
-                          label: categoryLabel(category),
-                          icon: categoryIcon(category),
-                          selected: _category == category,
-                          onTap: () => setState(() {
-                            _category = category;
-                            _categoryError = null;
-                          }),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const spacing = 8.0;
+                  final tileWidth = (constraints.maxWidth - spacing * 2) / 3;
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: spacing,
+                    children: [
+                      for (final category in SpotCategory.values)
+                        SizedBox(
+                          width: tileWidth,
+                          child: _ChoiceTile(
+                            label: categoryLabel(category),
+                            icon: categoryIcon(category),
+                            selected: _category == category,
+                            onTap:
+                                () => setState(() {
+                                  _category = category;
+                                  _categoryError = null;
+                                }),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  );
+                },
               ),
               if (_categoryError != null)
                 Padding(
@@ -318,7 +349,8 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                               top: 4,
                               right: 4,
                               child: GestureDetector(
-                                onTap: () => setState(() => _photos.removeAt(i)),
+                                onTap:
+                                    () => setState(() => _photos.removeAt(i)),
                                 child: const DecoratedBox(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
@@ -345,9 +377,10 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                       label: tag,
                       icon: amenityIcon(tag),
                       selected: _amenities.contains(tag),
-                      onTap: () => setState(() {
-                        if (!_amenities.add(tag)) _amenities.remove(tag);
-                      }),
+                      onTap:
+                          () => setState(() {
+                            if (!_amenities.add(tag)) _amenities.remove(tag);
+                          }),
                     ),
                 ],
               ),
@@ -372,9 +405,10 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                             SafetyFeel.neutral => AppColors.muted,
                             SafetyFeel.notSafe => AppColors.red,
                           },
-                          onTap: () => setState(() {
-                            _safety = _safety == safety ? null : safety;
-                          }),
+                          onTap:
+                              () => setState(() {
+                                _safety = _safety == safety ? null : safety;
+                              }),
                         ),
                       ),
                     ),
@@ -392,7 +426,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, nestNavClearance(context)),
           child: PrimaryButton(
             label: 'Add Spot',
             icon: Icons.place_rounded,
@@ -498,14 +532,16 @@ class _MapPinBodyState extends State<_MapPinBody> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: PrimaryButton(
-              label: 'Use this pin',
-              icon: Icons.push_pin_rounded,
-              onPressed: _pin == null
-                  ? null
-                  : () => Navigator.pop(context, _pin),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: PrimaryButton(
+                label: 'Use this pin',
+                icon: Icons.push_pin_rounded,
+                onPressed:
+                    _pin == null ? null : () => Navigator.pop(context, _pin),
+              ),
             ),
           ),
         ],

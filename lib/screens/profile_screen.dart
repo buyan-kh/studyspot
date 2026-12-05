@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/spot_store.dart';
 import '../theme.dart';
@@ -26,7 +26,7 @@ class ProfileScreen extends StatelessWidget {
         Expanded(
           child: ListView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+            padding: EdgeInsets.fromLTRB(16, 4, 16, nestNavClearance(context)),
             children: [
               Center(
                 child: Container(
@@ -71,6 +71,8 @@ class ProfileScreen extends StatelessWidget {
                   Flexible(
                     child: Text(
                       profile.schoolLine,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: nunito(size: 14, weight: FontWeight.w700),
                     ),
                   ),
@@ -112,7 +114,10 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   _ProfileTag(icon: Icons.school_outlined, label: profile.role),
                   _ProfileTag(icon: Icons.place_outlined, label: profile.city),
-                  _ProfileTag(icon: Icons.auto_awesome_rounded, label: profile.vibe),
+                  _ProfileTag(
+                    icon: Icons.auto_awesome_rounded,
+                    label: profile.vibe,
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -175,7 +180,10 @@ class ProfileScreen extends StatelessWidget {
                               const SizedBox(width: 6),
                               Text(
                                 'My Goal',
-                                style: nunito(size: 15, weight: FontWeight.w800),
+                                style: nunito(
+                                  size: 15,
+                                  weight: FontWeight.w800,
+                                ),
                               ),
                             ],
                           ),
@@ -322,29 +330,39 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _confirmSignOut(BuildContext context, SpotStore store) async {
     final leave = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Sign out?', style: nunito(size: 20, weight: FontWeight.w800)),
-        content: Text(
-          'You can come back whenever you are ready to study.',
-          style: nunito(weight: FontWeight.w700, color: AppColors.muted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(
-              'Stay',
-              style: nunito(weight: FontWeight.w800, color: AppColors.muted),
+      builder:
+          (context) => AlertDialog(
+            title: Text(
+              'Sign out?',
+              style: nunito(size: 20, weight: FontWeight.w800),
             ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              'Sign Out',
-              style: nunito(weight: FontWeight.w800, color: AppColors.coral),
+            content: Text(
+              'You can come back whenever you are ready to study.',
+              style: nunito(weight: FontWeight.w700, color: AppColors.muted),
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(
+                  'Stay',
+                  style: nunito(
+                    weight: FontWeight.w800,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(
+                  'Sign Out',
+                  style: nunito(
+                    weight: FontWeight.w800,
+                    color: AppColors.coral,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
     if (leave == true) store.signOut();
   }
@@ -404,6 +422,7 @@ class _Stat extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: nunito(
               size: 10,
               weight: FontWeight.w700,
@@ -458,7 +477,10 @@ class _MenuTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: nunito(size: 15, weight: FontWeight.w800)),
+                    Text(
+                      title,
+                      style: nunito(size: 15, weight: FontWeight.w800),
+                    ),
                     Text(
                       subtitle,
                       style: nunito(

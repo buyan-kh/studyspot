@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/study_spot.dart';
 import '../spot_style.dart';
 import '../theme.dart';
+
+double nestNavClearance(BuildContext context) {
+  return 96 + MediaQuery.paddingOf(context).bottom;
+}
 
 BoxDecoration cardDecoration({double radius = 22, Color color = Colors.white}) {
   return BoxDecoration(
@@ -10,11 +14,7 @@ BoxDecoration cardDecoration({double radius = 22, Color color = Colors.white}) {
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(color: const Color(0xFFFFF1EA)),
     boxShadow: const [
-      BoxShadow(
-        color: Color(0x12000000),
-        blurRadius: 16,
-        offset: Offset(0, 6),
-      ),
+      BoxShadow(color: Color(0x12000000), blurRadius: 16, offset: Offset(0, 6)),
     ],
   );
 }
@@ -64,11 +64,7 @@ class PrimaryButton extends StatelessWidget {
               const SizedBox(width: 6),
             ],
             Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),
@@ -119,11 +115,7 @@ class SecondaryButton extends StatelessWidget {
               const SizedBox(width: 6),
             ],
             Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),
@@ -178,10 +170,7 @@ class AppTextField extends StatelessWidget {
           onChanged: onChanged,
           textCapitalization: textCapitalization,
           style: nunito(size: 15, weight: FontWeight.w700),
-          decoration: InputDecoration(
-            hintText: hint,
-            errorText: error,
-          ),
+          decoration: InputDecoration(hintText: hint, errorText: error),
         ),
       ],
     );
@@ -338,6 +327,53 @@ class TagWrap extends StatelessWidget {
         for (final tag in shown) TagPill(tag: tag),
         if (extra > 0) TagPill(tag: '+$extra'),
       ],
+    );
+  }
+}
+
+class EmptyHint extends StatelessWidget {
+  const EmptyHint({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
+      child: Column(
+        children: [
+          Icon(icon, size: 36, color: AppColors.coral),
+          const SizedBox(height: 10),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: nunito(
+              weight: FontWeight.w700,
+              color: AppColors.muted,
+              height: 1.35,
+            ),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: onAction,
+              child: Text(
+                actionLabel!,
+                style: nunito(weight: FontWeight.w800, color: AppColors.coral),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

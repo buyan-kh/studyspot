@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
@@ -101,10 +101,7 @@ class HouseMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: const _HousePainter(),
-    );
+    return CustomPaint(size: Size.square(size), painter: const _HousePainter());
   }
 }
 
@@ -122,11 +119,12 @@ class _HousePainter extends CustomPainter {
       Paint()..color = const Color(0xFFFFE8DC),
     );
 
-    final roof = Path()
-      ..moveTo(s * 0.16, s * 0.46)
-      ..lineTo(s * 0.50, s * 0.16)
-      ..lineTo(s * 0.84, s * 0.46)
-      ..close();
+    final roof =
+        Path()
+          ..moveTo(s * 0.16, s * 0.46)
+          ..lineTo(s * 0.50, s * 0.16)
+          ..lineTo(s * 0.84, s * 0.46)
+          ..close();
     canvas.drawPath(roof, Paint()..color = AppColors.coral);
 
     canvas.drawRRect(

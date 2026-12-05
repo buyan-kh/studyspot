@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/spot_store.dart';
 import '../theme.dart';
@@ -10,26 +10,28 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
+    final line =
+        store.saidGoodbye
+            ? 'See you next study session.'
+            : 'Find a spot. Feel at home.';
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             children: [
               const Spacer(),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(36),
+              Flexible(
+                flex: 5,
                 child: Image.asset(
                   'assets/images/logo.png',
-                  width: 280,
-                  height: 290,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 20),
               Text(
-                'See you next study session.',
+                line,
                 textAlign: TextAlign.center,
                 style: nunito(
                   size: 16,
@@ -39,7 +41,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
               const Spacer(),
               PrimaryButton(label: 'Continue', onPressed: store.signIn),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
             ],
           ),
         ),

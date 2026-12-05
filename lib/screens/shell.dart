@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/spot_store.dart';
 import '../theme.dart';
@@ -31,10 +31,7 @@ class AppShell extends StatelessWidget {
           ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: NestNavBar(
-        index: store.tab,
-        onTap: store.openTab,
-      ),
+      bottomNavigationBar: NestNavBar(index: store.tab, onTap: store.openTab),
     );
   }
 }
