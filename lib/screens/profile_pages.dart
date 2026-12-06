@@ -1,37 +1,37 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/spot_store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
 void openEditProfile(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const EditProfileScreen()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const EditProfileScreen()));
 }
 
 void openAccount(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
 }
 
 void openNotifications(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()));
 }
 
 void openSettings(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
 }
 
 void openFeedback(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()));
 }
 
 class EditProfileScreen extends StatefulWidget {
@@ -117,6 +117,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   hint: 'Your name',
                   error: _nameError,
                   textCapitalization: TextCapitalization.words,
+                  onChanged: (_) {
+                    if (_nameError != null) setState(() => _nameError = null);
+                  },
                 ),
                 const SizedBox(height: 12),
                 const FieldLabel('School'),
@@ -127,7 +130,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
                 const SizedBox(height: 12),
                 const FieldLabel('Quote'),
-                AppTextField(controller: _quote, hint: 'A short line about you'),
+                AppTextField(
+                  controller: _quote,
+                  hint: 'A short line about you',
+                ),
                 const SizedBox(height: 12),
                 const FieldLabel('Email'),
                 AppTextField(
@@ -147,9 +153,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: PrimaryButton(label: 'Save', onPressed: _save),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: PrimaryButton(label: 'Save', onPressed: _save),
+            ),
           ),
         ],
       ),
@@ -173,7 +182,12 @@ class AccountScreen extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                8,
+                16,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 _InfoRow(label: 'Name', value: profile.name),
                 _InfoRow(label: 'Email', value: profile.email),
@@ -250,24 +264,31 @@ class NotificationsScreen extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                8,
+                16,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 _SwitchCard(
                   title: 'Spot alerts',
                   subtitle: 'Seat changes at places you follow',
                   value: profile.notificationsOn,
-                  onChanged: (value) => store.updateProfile(
-                    profile.copyWith(notificationsOn: value),
-                  ),
+                  onChanged:
+                      (value) => store.updateProfile(
+                        profile.copyWith(notificationsOn: value),
+                      ),
                 ),
                 const SizedBox(height: 10),
                 _SwitchCard(
                   title: 'Waitlist alerts',
                   subtitle: 'When a full room opens up',
                   value: profile.waitlistAlerts,
-                  onChanged: (value) => store.updateProfile(
-                    profile.copyWith(waitlistAlerts: value),
-                  ),
+                  onChanged:
+                      (value) => store.updateProfile(
+                        profile.copyWith(waitlistAlerts: value),
+                      ),
                 ),
                 const SizedBox(height: 16),
                 if (!profile.notificationsOn)
@@ -276,14 +297,18 @@ class NotificationsScreen extends StatelessWidget {
                     child: Text(
                       'Spot alerts are off.',
                       textAlign: TextAlign.center,
-                      style: nunito(weight: FontWeight.w700, color: AppColors.muted),
+                      style: nunito(
+                        weight: FontWeight.w700,
+                        color: AppColors.muted,
+                      ),
                     ),
                   )
                 else ...[
                   _NoteCard(
                     icon: Icons.event_seat_rounded,
                     title: 'Seat update',
-                    body: 'Dr. Martin Luther King Jr. Library has open seats right now.',
+                    body:
+                        'Dr. Martin Luther King Jr. Library has open seats right now.',
                   ),
                   _NoteCard(
                     icon: Icons.coffee_rounded,
@@ -294,7 +319,8 @@ class NotificationsScreen extends StatelessWidget {
                     _NoteCard(
                       icon: Icons.groups_rounded,
                       title: 'Waitlist',
-                      body: 'Student Union Study Lounge is full. A waitlist is open.',
+                      body:
+                          'Student Union Study Lounge is full. A waitlist is open.',
                     ),
                   _NoteCard(
                     icon: Icons.flag_rounded,
@@ -374,7 +400,12 @@ class SettingsScreen extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                8,
+                16,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -385,7 +416,10 @@ class SettingsScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Theme', style: nunito(size: 15, weight: FontWeight.w800)),
+                            Text(
+                              'Theme',
+                              style: nunito(size: 15, weight: FontWeight.w800),
+                            ),
                             Text(
                               'Cream',
                               style: nunito(
@@ -413,9 +447,10 @@ class SettingsScreen extends StatelessWidget {
                   title: 'Share spots I add',
                   subtitle: 'Turn off to keep new spots private',
                   value: profile.shareSpots,
-                  onChanged: (value) => store.updateProfile(
-                    profile.copyWith(shareSpots: value),
-                  ),
+                  onChanged:
+                      (value) => store.updateProfile(
+                        profile.copyWith(shareSpots: value),
+                      ),
                 ),
               ],
             ),
@@ -520,53 +555,59 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             subtitle: 'Tell us what you think!',
           ),
           Expanded(
-            child: _sent
-                ? Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 24),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: Image.asset(
-                            'assets/images/logo.png',
-                            width: 140,
-                            height: 140,
-                            fit: BoxFit.cover,
+            child:
+                _sent
+                    ? Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 24),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(24),
+                            child: Image.asset(
+                              'assets/images/logo.png',
+                              width: 140,
+                              height: 140,
+                              fit: BoxFit.cover,
+                            ),
                           ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Thanks for the note.',
+                            style: nunito(size: 22, weight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'It helps the next student find a better seat.',
+                            textAlign: TextAlign.center,
+                            style: nunito(
+                              weight: FontWeight.w700,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    : ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        8,
+                        16,
+                        24 + MediaQuery.paddingOf(context).bottom,
+                      ),
+                      children: [
+                        const FieldLabel('Your note'),
+                        AppTextField(
+                          controller: _note,
+                          hint: 'What should StudyNest do better?',
+                          maxLines: 5,
+                          maxLength: 400,
+                          error: _error,
                         ),
                         const SizedBox(height: 16),
-                        Text(
-                          'Thanks for the note.',
-                          style: nunito(size: 22, weight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'It helps the next student find a better seat.',
-                          textAlign: TextAlign.center,
-                          style: nunito(
-                            weight: FontWeight.w700,
-                            color: AppColors.muted,
-                          ),
-                        ),
+                        PrimaryButton(label: 'Send', onPressed: _send),
                       ],
                     ),
-                  )
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    children: [
-                      const FieldLabel('Your note'),
-                      AppTextField(
-                        controller: _note,
-                        hint: 'What should StudyNest do better?',
-                        maxLines: 5,
-                        maxLength: 400,
-                        error: _error,
-                      ),
-                      const SizedBox(height: 16),
-                      PrimaryButton(label: 'Send', onPressed: _send),
-                    ],
-                  ),
           ),
         ],
       ),

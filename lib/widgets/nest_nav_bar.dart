@@ -1,13 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
 class NestNavBar extends StatelessWidget {
-  const NestNavBar({
-    super.key,
-    required this.index,
-    required this.onTap,
-  });
+  const NestNavBar({super.key, required this.index, required this.onTap});
 
   final int index;
   final ValueChanged<int> onTap;

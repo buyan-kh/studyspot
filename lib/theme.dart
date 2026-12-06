@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   static const background = Color(0xFFFFF7F2);
@@ -70,6 +70,7 @@ ThemeData buildTheme() {
       backgroundColor: AppColors.navy,
       contentTextStyle: nunito(color: Colors.white, weight: FontWeight.w700),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      insetPadding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

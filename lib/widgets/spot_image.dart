@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/study_spot.dart';
 import '../spot_style.dart';
@@ -32,10 +32,6 @@ class SpotImage extends StatelessWidget {
     }
     final asset = spot.assetImage;
     if (asset == null) return fallback;
-    return Image.asset(
-      asset,
-      fit: fit,
-      errorBuilder: (_, _, _) => fallback,
-    );
+    return Image.asset(asset, fit: fit, errorBuilder: (_, _, _) => fallback);
   }
 }

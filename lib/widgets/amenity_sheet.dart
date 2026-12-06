@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../spot_style.dart';
 import '../theme.dart';
@@ -25,7 +25,7 @@ class AmenitySheet extends StatefulWidget {
 }
 
 class _AmenitySheetState extends State<AmenitySheet> {
-  late Set<String> _selected = {...widget.initial};
+  late final Set<String> _selected = {...widget.initial};
 
   void _toggle(String tag) {
     setState(() {

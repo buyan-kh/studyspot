@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/spot_store.dart';
 import '../models/study_spot.dart';
@@ -73,15 +73,18 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       for (final item in const [
                         (SpotCategory.library, 'Libraries'),
                         (SpotCategory.cafe, 'Cafes'),
+                        (SpotCategory.lounge, 'Lounges'),
                         (SpotCategory.studyRoom, 'Study Rooms'),
                         (SpotCategory.outdoor, 'Outdoors'),
                       ]) ...[
                         SelectChip(
                           label: item.$2,
                           selected: _category == item.$1,
-                          onTap: () => setState(() {
-                            _category = _category == item.$1 ? null : item.$1;
-                          }),
+                          onTap:
+                              () => setState(() {
+                                _category =
+                                    _category == item.$1 ? null : item.$1;
+                              }),
                         ),
                         const SizedBox(width: 8),
                       ],
@@ -91,27 +94,29 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               ),
               if (spots.isEmpty)
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 120),
-                    child: Text(
-                      saved == 0
-                          ? 'Save a spot with the heart and it will live here.'
-                          : 'No saved spots in this filter.',
-                      textAlign: TextAlign.center,
-                      style: nunito(
-                        weight: FontWeight.w700,
-                        color: AppColors.muted,
-                      ),
-                    ),
+                  child: EmptyHint(
+                    icon: Icons.favorite_border_rounded,
+                    message:
+                        saved == 0
+                            ? 'Save a spot with the heart and it will live here.'
+                            : 'No saved spots in this filter.',
+                    actionLabel: saved == 0 ? 'Browse spots' : null,
+                    onAction: saved == 0 ? () => store.openTab(0) : null,
                   ),
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    nestNavClearance(context),
+                  ),
                   sliver: SliverList.separated(
                     itemCount: spots.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) => SpotCard(spot: spots[index]),
+                    itemBuilder:
+                        (context, index) => SpotCard(spot: spots[index]),
                   ),
                 ),
             ],

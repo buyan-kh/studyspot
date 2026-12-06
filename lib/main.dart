@@ -1,21 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'data/spot_store.dart';
 import 'screens/shell.dart';
 import 'theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ),
-  );
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setSystemUIOverlayStyle(_lightStatusBar);
   runApp(const StudySpotApp());
 }
+
+const _lightStatusBar = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.dark,
+  statusBarBrightness: Brightness.light,
+);
 
 class StudySpotApp extends StatefulWidget {
   const StudySpotApp({super.key});
@@ -41,6 +42,12 @@ class _StudySpotAppState extends State<StudySpotApp> {
         title: 'StudyNest',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        builder: (context, child) {
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _lightStatusBar,
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         home: const AppShell(),
       ),
     );

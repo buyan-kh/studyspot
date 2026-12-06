@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/study_spot.dart';
 import '../spot_style.dart';
@@ -58,6 +58,7 @@ class CampusMap extends StatelessWidget {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTapUp: (details) {
+                      FocusManager.instance.primaryFocus?.unfocus();
                       if (onMapTap != null) {
                         onMapTap!(
                           details.localPosition.dx / width,
@@ -157,8 +158,7 @@ class CampusMap extends StatelessWidget {
                 if (onUseLocation != null)
                   Positioned(
                     right: 10,
-                    top: compact ? 10.0 : null,
-                    bottom: compact ? null : 10.0,
+                    top: 10,
                     child: Material(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(999),
@@ -203,11 +203,7 @@ class CampusMap extends StatelessWidget {
 }
 
 class _Pin extends StatelessWidget {
-  const _Pin({
-    required this.spot,
-    required this.selected,
-    required this.onTap,
-  });
+  const _Pin({required this.spot, required this.selected, required this.onTap});
 
   final StudySpot spot;
   final bool selected;
@@ -245,13 +241,20 @@ class _Pin extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: nunito(size: 10, weight: FontWeight.w800, height: 1.15),
+                    style: nunito(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      height: 1.15,
+                    ),
                   ),
                 ),
               ),
             ),
           GestureDetector(
-            onTap: onTap,
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              onTap();
+            },
             child: Container(
               width: size,
               height: size,
@@ -260,7 +263,11 @@ class _Pin extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
+                  BoxShadow(
+                    color: Color(0x33000000),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
+                  ),
                 ],
               ),
               child: Icon(
@@ -296,10 +303,7 @@ class _Legend extends StatelessWidget {
             label: 'Almost Full',
           ),
           _LegendRow(color: statusColor(SeatStatus.full), label: 'Full'),
-          _LegendRow(
-            color: statusColor(SeatStatus.unknown),
-            label: 'Unknown',
-          ),
+          _LegendRow(color: statusColor(SeatStatus.unknown), label: 'Unknown'),
         ],
       ),
     );
@@ -342,11 +346,12 @@ class CampusMapPainter extends CustomPainter {
       Paint()..color = const Color(0xFFD7EED4),
     );
 
-    final road = Paint()
-      ..color = const Color(0xFFF6E7C4)
-      ..strokeWidth = size.shortestSide * 0.045
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
+    final road =
+        Paint()
+          ..color = const Color(0xFFF6E7C4)
+          ..strokeWidth = size.shortestSide * 0.045
+          ..strokeCap = StrokeCap.round
+          ..style = PaintingStyle.stroke;
 
     canvas.drawLine(
       Offset(size.width * 0.06, size.height * 0.50),
@@ -391,7 +396,10 @@ class CampusMapPainter extends CustomPainter {
     )..layout();
     quad.paint(
       canvas,
-      Offset(size.width * 0.50 - quad.width / 2, size.height * 0.52 - quad.height / 2),
+      Offset(
+        size.width * 0.50 - quad.width / 2,
+        size.height * 0.52 - quad.height / 2,
+      ),
     );
 
     void building(double x, double y, double w, double h, String label) {
@@ -401,7 +409,10 @@ class CampusMapPainter extends CustomPainter {
         height: size.height * h,
       );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(rect.shift(const Offset(0, 2)), const Radius.circular(10)),
+        RRect.fromRectAndRadius(
+          rect.shift(const Offset(0, 2)),
+          const Radius.circular(10),
+        ),
         Paint()..color = const Color(0x14000000),
       );
       canvas.drawRRect(

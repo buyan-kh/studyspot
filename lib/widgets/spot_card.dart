@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/spot_store.dart';
 import '../directions.dart';
@@ -138,20 +138,21 @@ class SpotCard extends StatelessWidget {
                     store.toggleFavorite(spot.id);
                   }
                 },
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'details',
-                    child: Text('View details'),
-                  ),
-                  PopupMenuItem(
-                    value: 'favorite',
-                    child: Text(
-                      spot.favorite
-                          ? 'Remove from favorites'
-                          : 'Save to favorites',
-                    ),
-                  ),
-                ],
+                itemBuilder:
+                    (context) => [
+                      const PopupMenuItem(
+                        value: 'details',
+                        child: Text('View details'),
+                      ),
+                      PopupMenuItem(
+                        value: 'favorite',
+                        child: Text(
+                          spot.favorite
+                              ? 'Remove from favorites'
+                              : 'Save to favorites',
+                        ),
+                      ),
+                    ],
               ),
             ],
           ),

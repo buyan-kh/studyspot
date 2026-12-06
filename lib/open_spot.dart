@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/spot_detail_screen.dart';
 
 void openSpotDetail(BuildContext context, String spotId) {
   Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => SpotDetailScreen(spotId: spotId),
-    ),
+    MaterialPageRoute<void>(builder: (_) => SpotDetailScreen(spotId: spotId)),
   );
 }

@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../data/spot_store.dart';
 import '../directions.dart';
 import '../models/study_spot.dart';
-import '../spot_style.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/spot_image.dart';
@@ -33,7 +33,10 @@ class SpotDetailScreen extends StatelessWidget {
               child: Center(
                 child: Text(
                   'That spot is no longer here.',
-                  style: nunito(weight: FontWeight.w700, color: AppColors.muted),
+                  style: nunito(
+                    weight: FontWeight.w700,
+                    color: AppColors.muted,
+                  ),
                 ),
               ),
             ),
@@ -54,6 +57,7 @@ class SpotDetailScreen extends StatelessWidget {
             pinned: true,
             backgroundColor: AppColors.navy,
             foregroundColor: Colors.white,
+            systemOverlayStyle: SystemUiOverlayStyle.light,
             leading: IconButton(
               style: IconButton.styleFrom(backgroundColor: Colors.white),
               onPressed: () => Navigator.of(context).maybePop(),
@@ -64,9 +68,10 @@ class SpotDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: IconButton(
                   style: IconButton.styleFrom(backgroundColor: Colors.white),
-                  tooltip: current.favorite
-                      ? 'Remove from favorites'
-                      : 'Save to favorites',
+                  tooltip:
+                      current.favorite
+                          ? 'Remove from favorites'
+                          : 'Save to favorites',
                   onPressed: () => store.toggleFavorite(current.id),
                   icon: Icon(
                     current.favorite
@@ -78,23 +83,50 @@ class SpotDetailScreen extends StatelessWidget {
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: SpotImage(spot: current),
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  SpotImage(spot: current),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x73000000), Color(0x00000000)],
+                        stops: [0, 0.42],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                28 + MediaQuery.paddingOf(context).bottom,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     current.name,
-                    style: nunito(size: 26, weight: FontWeight.w800, height: 1.1),
+                    style: nunito(
+                      size: 26,
+                      weight: FontWeight.w800,
+                      height: 1.1,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '${current.area} · ${formatMiles(current.distanceMiles)}',
-                    style: nunito(weight: FontWeight.w700, color: AppColors.muted),
+                    style: nunito(
+                      weight: FontWeight.w700,
+                      color: AppColors.muted,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Wrap(
@@ -114,15 +146,16 @@ class SpotDetailScreen extends StatelessWidget {
                         scrollDirection: Axis.horizontal,
                         itemCount: current.photos.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) => ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.memory(
-                            current.photos[index],
-                            width: 72,
-                            height: 72,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                        itemBuilder:
+                            (context, index) => ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.memory(
+                                current.photos[index],
+                                width: 72,
+                                height: 72,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                       ),
                     ),
                   ],
@@ -133,10 +166,17 @@ class SpotDetailScreen extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
-                      decoration: cardDecoration(color: AppColors.blush, radius: 18),
+                      decoration: cardDecoration(
+                        color: AppColors.blush,
+                        radius: 18,
+                      ),
                       child: Text(
                         current.note,
-                        style: nunito(size: 14, weight: FontWeight.w700, height: 1.35),
+                        style: nunito(
+                          size: 14,
+                          weight: FontWeight.w700,
+                          height: 1.35,
+                        ),
                       ),
                     ),
                   ],
@@ -153,6 +193,7 @@ class SpotDetailScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: 18),
                   PrimaryButton(
+                    key: const Key('detail-directions'),
                     label: 'Get Directions',
                     icon: Icons.near_me_rounded,
                     onPressed: () => openDirections(context, current),
