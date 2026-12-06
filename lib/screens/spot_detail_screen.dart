@@ -60,6 +60,7 @@ class SpotDetailScreen extends StatelessWidget {
             systemOverlayStyle: SystemUiOverlayStyle.light,
             leading: IconButton(
               style: IconButton.styleFrom(backgroundColor: Colors.white),
+              tooltip: 'Back',
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.arrow_back_rounded, color: AppColors.navy),
             ),
@@ -217,13 +218,22 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: nunito(weight: FontWeight.w700, color: AppColors.muted),
+        Expanded(
+          child: Text(
+            label,
+            style: nunito(weight: FontWeight.w700, color: AppColors.muted),
+          ),
         ),
-        const Spacer(),
-        Text(value, style: nunito(weight: FontWeight.w800)),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: nunito(weight: FontWeight.w800),
+          ),
+        ),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_spot/main.dart';
+import 'package:study_spot/widgets/campus_map.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,95 @@ void main() {
     await _pumpPhone(tester, width: 375, height: 667, top: 20, bottom: 0);
     await _walkDemo(tester);
   });
+
+  testWidgets(
+    'map zoom, search and pin placement stay in sync on a small phone',
+    (tester) async {
+      await _pumpPhone(tester, width: 375, height: 667, top: 20, bottom: 0);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-map')));
+      await tester.pumpAndSettle();
+
+      final libraryPin = find.byKey(const Key('map-pin-mlk'));
+      final map = find.byType(CampusMap).hitTestable();
+      final start = tester.getCenter(libraryPin);
+      await tester.tap(find.byTooltip('Zoom in').hitTestable());
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(libraryPin), isNot(start));
+      await tester.tap(find.byTooltip('Reset map view').hitTestable());
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(libraryPin), start);
+      await tester.tap(find.byTooltip('Show campus reference').hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        find.byTooltip('Hide campus reference').hitTestable(),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('6 spots').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Voyager Craft Coffee').hitTestable());
+      await tester.pumpAndSettle();
+      expect(tester.widget<CampusMap>(map).selectedId, 'voyager');
+
+      final search = _hint('Search study spots');
+      await tester.enterText(search, 'no matching spot');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 306);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('No spots match that search.').hitTestable(),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Clear search').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.enterText(search, 'Computer Lab');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Computer Lab (ENG)').hitTestable());
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(tester.widget<CampusMap>(map).selectedId, 'lab');
+
+      await tester.tap(find.byKey(const Key('nav-add')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        _hint('e.g. Dr. Martin Luther King Jr. Library'),
+        'Clark Hall Nook',
+      );
+      await tester.tap(find.text('Pin on Map').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Zoom in').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(map) + const Offset(-45, 70));
+      await tester.pumpAndSettle();
+      final draft = tester.widget<CampusMap>(map).draftFraction;
+      expect(draft, isNotNull);
+      expect(draft!.dx, lessThan(0.5));
+      expect(draft.dy, greaterThan(0.5));
+      await tester.tap(find.text('Use this pin').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pinned').hitTestable());
+      await tester.pumpAndSettle();
+      expect(tester.widget<CampusMap>(map).draftFraction, draft);
+      await tester.tap(find.text('Use this pin').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lounge').hitTestable());
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Add Spot').hitTestable(),
+      );
+      await tester.pumpAndSettle();
+
+      final campusMap = tester.widget<CampusMap>(map);
+      final added = campusMap.spots.singleWhere(
+        (spot) => spot.name == 'Clark Hall Nook',
+      );
+      expect(campusMap.selectedId, added.id);
+      expect(Offset(added.mapX, added.mapY), draft);
+      expect(find.text('Clark Hall Nook').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 Future<void> _pumpPhone(
@@ -42,16 +132,10 @@ Future<void> _walkDemo(WidgetTester tester) async {
   await tester.tap(find.text('Cafes').hitTestable());
   await tester.pump();
   expect(find.text('Voyager Craft Coffee').hitTestable(), findsOneWidget);
-  await tester.enterText(
-    _hint('Search for a library, cafe, or study spot...'),
-    'zzzz',
-  );
+  await tester.enterText(_hint('Search spots near SJSU'), 'zzzz');
   await tester.pump();
   expect(find.text('No spots match that search.'), findsOneWidget);
-  await tester.enterText(
-    _hint('Search for a library, cafe, or study spot...'),
-    '',
-  );
+  await tester.enterText(_hint('Search spots near SJSU'), '');
   await tester.pump();
   await tester.tap(find.text('Cafes').hitTestable());
   await tester.pump();

@@ -3,61 +3,30 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 
 class NestHeader extends StatelessWidget {
-  const NestHeader({super.key, this.trailing, this.onBack});
+  const NestHeader({super.key, this.trailing});
 
   final Widget? trailing;
-  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        padding: const EdgeInsets.fromLTRB(16, 6, 12, 8),
         child: Row(
           children: [
-            if (onBack != null)
-              IconButton(
-                onPressed: onBack,
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.navy,
-                ),
-              ),
-            const HouseMark(),
+            const HouseMark(size: 34),
             const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Wordmark(size: 22),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Find your spot. Feel at home. ♥',
-                      style: nunito(
-                        size: 12,
-                        weight: FontWeight.w700,
-                        color: AppColors.muted,
-                      ),
-                    ),
-                  ),
-                ],
+            const Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Wordmark(size: 23),
+                ),
               ),
             ),
             if (trailing != null) trailing!,
-            const SizedBox(width: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                'assets/images/logo.png',
-                width: 58,
-                height: 58,
-                fit: BoxFit.cover,
-              ),
-            ),
           ],
         ),
       ),

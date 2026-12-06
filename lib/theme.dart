@@ -4,14 +4,13 @@ class AppColors {
   static const background = Color(0xFFFFF7F2);
   static const navy = Color(0xFF1B2A4A);
   static const coral = Color(0xFFF27886);
-  static const coralDeep = Color(0xFFE85D78);
+  static const coralDeep = Color(0xFFBE3D5B);
   static const blush = Color(0xFFFFF0F3);
-  static const muted = Color(0xFF7C8598);
+  static const muted = Color(0xFF626E83);
   static const line = Color(0xFFF0E4DC);
   static const green = Color(0xFF2EAE6A);
   static const orange = Color(0xFFF0A02A);
   static const red = Color(0xFFEF5D6C);
-  static const yellow = Color(0xFFE6B325);
   static const chip = Color(0xFFF7F1EC);
 }
 
@@ -70,7 +69,7 @@ ThemeData buildTheme() {
       backgroundColor: AppColors.navy,
       contentTextStyle: nunito(color: Colors.white, weight: FontWeight.w700),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      insetPadding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+      insetPadding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

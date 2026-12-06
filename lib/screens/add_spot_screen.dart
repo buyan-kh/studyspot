@@ -23,6 +23,8 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
   final _name = TextEditingController();
   final _location = TextEditingController();
   final _notes = TextEditingController();
+  final _formScroll = ScrollController();
+  final _categoryKey = GlobalKey();
   ImagePicker? _picker;
 
   SpotCategory? _category;
@@ -39,13 +41,15 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
     _name.dispose();
     _location.dispose();
     _notes.dispose();
+    _formScroll.dispose();
     super.dispose();
   }
 
   Future<void> _pinOnMap() async {
-    final pin = await Navigator.of(
-      context,
-    ).push<Offset>(MaterialPageRoute(builder: (_) => const MapPinScreen()));
+    FocusManager.instance.primaryFocus?.unfocus();
+    final pin = await Navigator.of(context).push<Offset>(
+      MaterialPageRoute(builder: (_) => MapPinScreen(initialPin: _pinFraction)),
+    );
     if (pin == null || !mounted) return;
     setState(() {
       _pinFraction = pin;
@@ -116,6 +120,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
   }
 
   void _submit() {
+    FocusManager.instance.primaryFocus?.unfocus();
     final name = _name.text.trim();
     final location = _location.text.trim();
     setState(() {
@@ -124,11 +129,29 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
           location.isEmpty ? 'Add a location or drop a pin.' : null;
       _categoryError = _category == null ? 'Choose a category.' : null;
     });
-    if (name.isEmpty || location.isEmpty || _category == null) return;
+    if (name.isEmpty || location.isEmpty) {
+      _formScroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+      return;
+    }
+    if (_category == null) {
+      final categoryContext = _categoryKey.currentContext;
+      if (categoryContext != null) {
+        Scrollable.ensureVisible(
+          categoryContext,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
+      return;
+    }
 
     final store = StoreScope.of(context);
-    final x = _pinFraction?.dx ?? (0.2 + _unit(name) * 0.6);
-    final y = _pinFraction?.dy ?? (0.22 + _unit('$name-y') * 0.55);
+    // Typed locations use the campus center in this offline demo.
+    final x = _pinFraction?.dx ?? 0.50;
+    final y = _pinFraction?.dy ?? 0.52;
     final spot = StudySpot(
       id: 'user-${DateTime.now().microsecondsSinceEpoch}',
       name: name,
@@ -138,8 +161,8 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
       category: _category!,
       tags: _amenities.toList(),
       note: _notes.text.trim(),
-      mapX: x.clamp(0.08, 0.92),
-      mapY: y.clamp(0.08, 0.92),
+      mapX: x,
+      mapY: y,
       isPrivate: !store.profile.shareSpots,
       safety: _safety,
       photos: [..._photos],
@@ -158,6 +181,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
       _locationError = null;
       _categoryError = null;
     });
+    _formScroll.jumpTo(0);
     store.addSpot(spot);
     ScaffoldMessenger.of(
       context,
@@ -171,47 +195,13 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
         const NestHeader(),
         Expanded(
           child: ListView(
+            controller: _formScroll,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Add a Study Spot',
-                          style: nunito(
-                            size: 28,
-                            weight: FontWeight.w800,
-                            height: 1.05,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Share a new spot with the StudyNest community!',
-                          style: nunito(
-                            size: 13,
-                            weight: FontWeight.w700,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      width: 72,
-                      height: 72,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ],
+              Text(
+                'Add a Study Spot',
+                style: nunito(size: 28, weight: FontWeight.w800, height: 1.1),
               ),
               const SizedBox(height: 18),
               const FieldLabel('Spot Name'),
@@ -243,7 +233,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
               ),
               AppTextField(
                 controller: _location,
-                hint: 'Search address or drop a pin',
+                hint: 'Enter a location or drop a pin',
                 error: _locationError,
                 onChanged: (_) {
                   if (_locationError != null) {
@@ -264,7 +254,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                   ),
                 ),
               const SizedBox(height: 16),
-              const FieldLabel('Category'),
+              FieldLabel('Category', key: _categoryKey),
               LayoutBuilder(
                 builder: (context, constraints) {
                   const spacing = 8.0;
@@ -313,21 +303,20 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                     if (_photos.length < 3)
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
-                        child: InkWell(
-                          onTap: _addPhoto,
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            width: 84,
-                            height: 84,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.line),
+                        child: SizedBox.square(
+                          dimension: 84,
+                          child: IconButton.outlined(
+                            tooltip: 'Add photo',
+                            onPressed: _addPhoto,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.muted,
+                              side: const BorderSide(color: AppColors.line),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.add_a_photo_outlined,
-                              color: AppColors.muted,
-                            ),
+                            icon: const Icon(Icons.add_a_photo_outlined),
                           ),
                         ),
                       ),
@@ -348,15 +337,15 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
                             Positioned(
                               top: 4,
                               right: 4,
-                              child: GestureDetector(
-                                onTap:
+                              child: IconButton(
+                                tooltip: 'Remove photo ${i + 1}',
+                                onPressed:
                                     () => setState(() => _photos.removeAt(i)),
-                                child: const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(Icons.close_rounded, size: 18),
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  minimumSize: const Size(32, 32),
+                                  padding: EdgeInsets.zero,
                                 ),
                               ),
                             ),
@@ -426,7 +415,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, nestNavClearance(context)),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: PrimaryButton(
             label: 'Add Spot',
             icon: Icons.place_rounded,
@@ -491,24 +480,17 @@ class _ChoiceTile extends StatelessWidget {
   }
 }
 
-class MapPinScreen extends StatelessWidget {
-  const MapPinScreen({super.key});
+class MapPinScreen extends StatefulWidget {
+  const MapPinScreen({super.key, this.initialPin});
+
+  final Offset? initialPin;
 
   @override
-  Widget build(BuildContext context) {
-    return const _MapPinBody();
-  }
+  State<MapPinScreen> createState() => _MapPinScreenState();
 }
 
-class _MapPinBody extends StatefulWidget {
-  const _MapPinBody();
-
-  @override
-  State<_MapPinBody> createState() => _MapPinBodyState();
-}
-
-class _MapPinBodyState extends State<_MapPinBody> {
-  Offset? _pin;
+class _MapPinScreenState extends State<MapPinScreen> {
+  late Offset? _pin = widget.initialPin;
 
   @override
   Widget build(BuildContext context) {
@@ -519,7 +501,7 @@ class _MapPinBodyState extends State<_MapPinBody> {
         children: [
           const PageHeader(
             title: 'Pin on Map',
-            subtitle: 'Tap the campus map to drop a pin.',
+            subtitle: 'Tap the campus diagram to place your spot.',
           ),
           Expanded(
             child: Padding(
@@ -527,8 +509,8 @@ class _MapPinBodyState extends State<_MapPinBody> {
               child: CampusMap(
                 spots: store.spots,
                 draftFraction: _pin,
-                showUser: store.profile.showLocation,
-                onMapTap: (x, y) => setState(() => _pin = Offset(x, y)),
+                showReference: store.profile.showLocation,
+                onMapTap: (pin) => setState(() => _pin = pin),
               ),
             ),
           ),
@@ -548,14 +530,6 @@ class _MapPinBodyState extends State<_MapPinBody> {
       ),
     );
   }
-}
-
-double _unit(String seed) {
-  var hash = 17;
-  for (final unit in seed.codeUnits) {
-    hash = (hash * 33 + unit) & 0x7fffffff;
-  }
-  return (hash % 1000) / 1000;
 }
 
 double _miles(double x, double y) {

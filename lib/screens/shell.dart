@@ -20,18 +20,30 @@ class AppShell extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      extendBody: true,
-      body: IndexedStack(
-        index: store.tab,
-        children: const [
-          HomeScreen(),
-          MapScreen(),
-          AddSpotScreen(),
-          FavoritesScreen(),
-          ProfileScreen(),
-        ],
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: IndexedStack(
+          index: store.tab,
+          children: const [
+            HomeScreen(),
+            MapScreen(),
+            AddSpotScreen(),
+            FavoritesScreen(),
+            ProfileScreen(),
+          ],
+        ),
       ),
-      bottomNavigationBar: NestNavBar(index: store.tab, onTap: store.openTab),
+      bottomNavigationBar:
+          MediaQuery.viewInsetsOf(context).bottom > 0
+              ? null
+              : NestNavBar(
+                index: store.tab,
+                onTap: (index) {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  store.openTab(index);
+                },
+              ),
     );
   }
 }

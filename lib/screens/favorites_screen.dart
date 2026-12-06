@@ -20,7 +20,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
-    final saved = store.spots.where((spot) => spot.favorite).length;
+    final saved = store.savedCount;
     final spots = filterSpots(
       store.spots,
       category: _category,
@@ -46,7 +46,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Your saved study spots, all in one place.',
+                        saved == 1
+                            ? '1 saved study spot'
+                            : '$saved saved study spots',
                         style: nunito(
                           size: 14,
                           weight: FontWeight.w700,
@@ -58,38 +60,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
               ),
               SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 52,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    children: [
-                      SelectChip(
-                        label: 'All $saved',
-                        selected: _category == null,
-                        onTap: () => setState(() => _category = null),
-                      ),
-                      const SizedBox(width: 8),
-                      for (final item in const [
-                        (SpotCategory.library, 'Libraries'),
-                        (SpotCategory.cafe, 'Cafes'),
-                        (SpotCategory.lounge, 'Lounges'),
-                        (SpotCategory.studyRoom, 'Study Rooms'),
-                        (SpotCategory.outdoor, 'Outdoors'),
-                      ]) ...[
-                        SelectChip(
-                          label: item.$2,
-                          selected: _category == item.$1,
-                          onTap:
-                              () => setState(() {
-                                _category =
-                                    _category == item.$1 ? null : item.$1;
-                              }),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                    ],
-                  ),
+                child: CategoryChips(
+                  allLabel: 'All $saved',
+                  selected: _category,
+                  onSelect:
+                      (category) => setState(() {
+                        _category = category == _category ? null : category;
+                      }),
                 ),
               ),
               if (spots.isEmpty)
@@ -100,18 +77,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                         saved == 0
                             ? 'Save a spot with the heart and it will live here.'
                             : 'No saved spots in this filter.',
-                    actionLabel: saved == 0 ? 'Browse spots' : null,
-                    onAction: saved == 0 ? () => store.openTab(0) : null,
+                    actionLabel:
+                        saved == 0 ? 'Browse spots' : 'Show all favorites',
+                    onAction:
+                        saved == 0
+                            ? () => store.openTab(0)
+                            : () => setState(() => _category = null),
                   ),
                 )
               else
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    4,
-                    16,
-                    nestNavClearance(context),
-                  ),
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
                   sliver: SliverList.separated(
                     itemCount: spots.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),

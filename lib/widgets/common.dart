@@ -4,10 +4,6 @@ import '../models/study_spot.dart';
 import '../spot_style.dart';
 import '../theme.dart';
 
-double nestNavClearance(BuildContext context) {
-  return 96 + MediaQuery.paddingOf(context).bottom;
-}
-
 BoxDecoration cardDecoration({double radius = 22, Color color = Colors.white}) {
   return BoxDecoration(
     color: color,
@@ -25,47 +21,45 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.icon,
-    this.compact = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: compact ? 44 : 52,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: 52,
+      ),
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.coral,
+          backgroundColor: AppColors.coralDeep,
           foregroundColor: Colors.white,
           disabledBackgroundColor: const Color(0xFFF0E4DE),
           disabledForegroundColor: AppColors.muted,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(compact ? 14 : 18),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: nunito(
-            size: compact ? 13 : 16,
+            size: 16,
             weight: FontWeight.w800,
             color: Colors.white,
           ),
-          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: compact ? 16 : 20),
+              Icon(icon, size: 20),
               const SizedBox(width: 6),
             ],
-            Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+            Flexible(child: Text(label, textAlign: TextAlign.center)),
           ],
         ),
       ),
@@ -79,44 +73,42 @@ class SecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.compact = false,
   });
 
   final String label;
   final VoidCallback onPressed;
   final IconData? icon;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: compact ? 44 : 52,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: 52,
+      ),
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.coral,
-          side: const BorderSide(color: AppColors.coral),
+          foregroundColor: AppColors.coralDeep,
+          side: const BorderSide(color: AppColors.coralDeep),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(compact ? 14 : 18),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: nunito(
-            size: compact ? 13 : 16,
+            size: 16,
             weight: FontWeight.w800,
-            color: AppColors.coral,
+            color: AppColors.coralDeep,
           ),
-          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: compact ? 16 : 20),
+              Icon(icon, size: 20),
               const SizedBox(width: 6),
             ],
-            Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+            Flexible(child: Text(label, textAlign: TextAlign.center)),
           ],
         ),
       ),
@@ -193,6 +185,7 @@ class PageHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             IconButton(
+              tooltip: 'Back',
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.arrow_back_rounded, color: AppColors.navy),
             ),
@@ -248,42 +241,90 @@ class SelectChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.coral : Colors.white,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected ? AppColors.coral : AppColors.line,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.navy : Colors.white,
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? AppColors.navy : AppColors.line),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: 15,
+                    color: selected ? Colors.white : AppColors.muted,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    style: nunito(
+                      size: 13,
+                      weight: FontWeight.w800,
+                      color: selected ? Colors.white : AppColors.navy,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 15,
-                  color: selected ? Colors.white : AppColors.muted,
-                ),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: nunito(
-                  size: 13,
-                  weight: FontWeight.w800,
-                  color: selected ? Colors.white : AppColors.navy,
-                ),
-              ),
-            ],
-          ),
         ),
+      ),
+    );
+  }
+}
+
+class CategoryChips extends StatelessWidget {
+  const CategoryChips({
+    super.key,
+    required this.selected,
+    required this.onSelect,
+    this.allLabel = 'All',
+  });
+
+  final SpotCategory? selected;
+  final ValueChanged<SpotCategory?> onSelect;
+  final String allLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    const categories = [
+      (SpotCategory.library, 'Libraries'),
+      (SpotCategory.cafe, 'Cafes'),
+      (SpotCategory.lounge, 'Lounges'),
+      (SpotCategory.studyRoom, 'Study Rooms'),
+      (SpotCategory.outdoor, 'Outdoors'),
+      (SpotCategory.other, 'Other'),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      child: Row(
+        children: [
+          SelectChip(
+            label: allLabel,
+            selected: selected == null,
+            onTap: () => onSelect(null),
+          ),
+          for (final (category, label) in categories) ...[
+            const SizedBox(width: 8),
+            SelectChip(
+              label: label,
+              selected: selected == category,
+              onTap: () => onSelect(category),
+            ),
+          ],
+        ],
       ),
     );
   }

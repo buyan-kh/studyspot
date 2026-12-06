@@ -79,13 +79,17 @@ String categoryLabel(SpotCategory category) {
   };
 }
 
-String statusLabel(StudySpot spot) {
-  final name = switch (spot.status) {
+String seatStatusLabel(SeatStatus status) {
+  return switch (status) {
     SeatStatus.open => 'Open',
     SeatStatus.almostFull => 'Almost Full',
     SeatStatus.full => 'Full',
     SeatStatus.unknown => 'Unknown',
   };
+}
+
+String statusLabel(StudySpot spot) {
+  final name = seatStatusLabel(spot.status);
   if (spot.waitlist) return '$name · Waitlist';
   if (spot.seats != null) return '$name · ${spot.seats} seats';
   return name;

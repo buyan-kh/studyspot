@@ -21,25 +21,36 @@ class WelcomeScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             children: [
-              const Spacer(),
-              Flexible(
-                flex: 5,
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  fit: BoxFit.contain,
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            width: 280,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          line,
+                          textAlign: TextAlign.center,
+                          style: nunito(
+                            size: 16,
+                            weight: FontWeight.w700,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              Text(
-                line,
-                textAlign: TextAlign.center,
-                style: nunito(
-                  size: 16,
-                  weight: FontWeight.w700,
-                  color: AppColors.muted,
-                ),
-              ),
-              const Spacer(),
+              const SizedBox(height: 16),
               PrimaryButton(label: 'Continue', onPressed: store.signIn),
               const SizedBox(height: 12),
             ],

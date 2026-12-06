@@ -437,8 +437,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _SwitchCard(
-                  title: 'Show my location',
-                  subtitle: 'A dot on the campus map',
+                  title: 'Show campus reference',
+                  subtitle: 'Show a fixed reference point on the demo map',
                   value: profile.showLocation,
                   onChanged: store.setShowLocation,
                 ),
@@ -578,7 +578,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'It helps the next student find a better seat.',
+                            'Your feedback was recorded in this demo.',
                             textAlign: TextAlign.center,
                             style: nunito(
                               weight: FontWeight.w700,

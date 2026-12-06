@@ -26,7 +26,7 @@ class ProfileScreen extends StatelessWidget {
         Expanded(
           child: ListView(
             physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(16, 4, 16, nestNavClearance(context)),
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 20),
             children: [
               Center(
                 child: Container(
@@ -164,74 +164,31 @@ class ProfileScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: cardDecoration(color: AppColors.blush, radius: 20),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.track_changes_rounded,
-                                color: AppColors.coral,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'My Goal',
-                                style: nunito(
-                                  size: 15,
-                                  weight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Find great study spaces and stay consistent!',
-                            style: nunito(
-                              size: 12,
-                              weight: FontWeight.w700,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(99),
-                            child: LinearProgressIndicator(
-                              value: profile.goalDone / profile.goalTotal,
-                              minHeight: 8,
-                              backgroundColor: Colors.white,
-                              color: AppColors.coral,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${profile.goalDone} / ${profile.goalTotal} this week',
-                            style: nunito(size: 12, weight: FontWeight.w800),
-                          ),
-                        ],
+                    Text(
+                      'Weekly goal',
+                      style: nunito(size: 15, weight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${profile.goalDone} of ${profile.goalTotal} spots this week',
+                      style: nunito(
+                        size: 13,
+                        weight: FontWeight.w700,
+                        color: AppColors.muted,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Column(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/images/logo.png',
-                            width: 42,
-                            height: 42,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'You got this!',
-                          style: nunito(size: 11, weight: FontWeight.w800),
-                        ),
-                      ],
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: profile.goalDone / profile.goalTotal,
+                        minHeight: 8,
+                        backgroundColor: Colors.white,
+                        color: AppColors.coralDeep,
+                      ),
                     ),
                   ],
                 ),
@@ -295,30 +252,6 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      width: 36,
-                      height: 36,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Rest well. Study well.',
-                    style: nunito(
-                      size: 13,
-                      weight: FontWeight.w800,
-                      color: AppColors.muted,
-                    ),
-                  ),
-                ],
               ),
             ],
           ),

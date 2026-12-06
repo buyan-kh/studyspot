@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'models/study_spot.dart';
 import 'theme.dart';
 
-const quickAmenities = ['Wi-Fi', 'Outlets', 'Computers', 'Food', 'Quiet'];
-
 const addAmenities = [
   'Wi-Fi',
   'Outlets',
@@ -54,7 +52,7 @@ Color statusColor(SeatStatus status) {
     SeatStatus.open => AppColors.green,
     SeatStatus.almostFull => AppColors.orange,
     SeatStatus.full => AppColors.red,
-    SeatStatus.unknown => AppColors.yellow,
+    SeatStatus.unknown => AppColors.muted,
   };
 }
 
@@ -63,16 +61,16 @@ Color statusBackground(SeatStatus status) {
     SeatStatus.open => const Color(0xFFE5F8EE),
     SeatStatus.almostFull => const Color(0xFFFFF3D8),
     SeatStatus.full => const Color(0xFFFFE8EC),
-    SeatStatus.unknown => const Color(0xFFFFF6D8),
+    SeatStatus.unknown => const Color(0xFFEBEFF4),
   };
 }
 
 Color statusForeground(SeatStatus status) {
   return switch (status) {
-    SeatStatus.open => const Color(0xFF1F9D5A),
-    SeatStatus.almostFull => const Color(0xFFC47D00),
-    SeatStatus.full => const Color(0xFFE14B5A),
-    SeatStatus.unknown => const Color(0xFFA07D00),
+    SeatStatus.open => const Color(0xFF16683F),
+    SeatStatus.almostFull => const Color(0xFF875200),
+    SeatStatus.full => const Color(0xFFAB3446),
+    SeatStatus.unknown => const Color(0xFF465568),
   };
 }
 

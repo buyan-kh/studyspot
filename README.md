@@ -1,44 +1,49 @@
 # StudyNest
 
-StudyNest is a campus study spot finder for CMPE 137. It helps SJSU students see which libraries, cafes, lounges, study rooms, and outdoor tables are nearby, what they offer, and how full they feel.
+StudyNest is an SJSU study spot finder built in Flutter for the CMPE 137 demo. Browse sample study spots, check seat availability, save favorites, and place a new spot on the campus map.
 
-The spots and the demo student (Buyan, CS @ SJSU) live in memory. Closing the app brings the original sample data back. Nothing is saved on the phone.
+## Run the local demo in Chrome
 
-## Features
+Install Flutter stable 3.50 or newer and Google Chrome. From this folder, run:
 
-- Welcome screen, then a signed-in home of nearby spots
-- Search, category chips, and amenity filters
-- A campus map with pins for open, almost full, full, and unknown
-- Spot details with notes, noise, safety, and a directions button that opens Apple Maps
-- Save and unsave favorites
-- Add a spot with a map pin, amenities, and a photo from the camera or photo library
-- Profile, notifications, settings, feedback, and sign out
+```sh
+flutter pub get
+flutter run -d chrome
+```
 
-## Run it on an iPhone
+The app opens in Chrome in a portrait layout. For a repeatable recording at phone size, open Chrome DevTools, toggle the device toolbar, and choose an iPhone 14 or set the viewport to **390 × 844**. Reload the page before each take to restore the sample spots and the demo profile.
 
-You need a Mac with Xcode and the current Flutter stable (3.50 or newer). The iOS project uses that version's scene setup and Swift packages. If Xcode says `FlutterSceneDelegate` or the Flutter package is missing, run `flutter upgrade`, then `flutter pub get`, and try again.
+To compile and serve a local web build:
 
-1. In this folder, run `flutter pub get`.
-2. Open the iOS project in Xcode with `open ios/Runner.xcworkspace`.
-3. Select the Runner target, open Signing & Capabilities, and choose your Team. A free Apple ID works. The bundle id is `com.buyankh.studynest`. If Xcode says that id is already taken, change it to something unique like `com.yourname.studynest`.
-4. Plug in the iPhone, unlock it, and tap Trust. On iOS 16 and newer, turn on Developer Mode under Settings, Privacy & Security.
-5. From this folder, run `flutter run` and pick the iPhone. You can also press Run in Xcode.
+```sh
+flutter build web --no-web-resources-cdn
+python3 -m http.server 8000 --bind 127.0.0.1 --directory build/web
+```
 
-The first install from a free Apple ID asks you to trust the developer on the phone: Settings, General, VPN & Device Management, then trust your Apple ID.
+Open `http://127.0.0.1:8000` in Chrome. To check the source and run the tests:
 
-The first time you add a photo, iOS asks for the camera or photo library. Tap Allow. Get Directions opens Apple Maps. The location button only drops a dot on the campus map. It does not use GPS.
+```sh
+flutter analyze
+flutter test
+```
 
-## Demo script
+## Run on an iPhone
 
-Record in portrait. Turn on Do Not Disturb so a banner does not cover the screen.
+Install Xcode and Flutter stable 3.50 or newer on a Mac. Run `flutter pub get`, open `ios/Runner.xcworkspace` in Xcode, and choose your Team in the Runner target's Signing & Capabilities settings. If the bundle ID `com.buyankh.studynest` is already taken, choose a unique one. Connect and trust the phone, enable Developer Mode when prompted, then run `flutter run` and select the device.
 
-1. Launch the app. The welcome screen is the logo. Tap Continue.
-2. On Home, scroll the nearby spots, tap Cafes, then clear it. Try the search box.
-3. Open a spot, such as the King Library. Tap the heart to unsave it, then tap it again to save it. Tap Get Directions and show Maps opening, then come back.
-4. Open Map. Tap a pin, then View Details. Tap Use my location if you want the blue dot.
-5. Tap the + button. Name a spot, drop a pin, pick a category, add a photo, choose an amenity, and tap Add Spot. The new pin shows on the map.
-6. Open Favorites and show the saved list.
-7. Open Profile. The goal moves forward after you add a spot. Edit the name, then open Notifications.
-8. Sign out. The screen says "See you next study session." Tap Continue to come back in.
+## Recording walkthrough
 
-Restart the app before a second take if you want the original Buyan profile and the original spots.
+1. **Home** — Tap **Continue** once. Try **Cafes**, search for **Voyager**, and open the amenity filters. Clear the filters and open King Library.
+2. **Spot details and favorites** — Show the seat count, amenities, noise and safety notes. Tap the heart to toggle the saved state, then check **Favorites**. **Get Directions** opens Apple Maps. Return to StudyNest after showing it.
+3. **Map** — Zoom in, pan, and reset the view. Tap a colored pin and open its detail card. Use the spot count to open the results list, then try searching directly from the map.
+4. **Add Spot** — Name the spot **Clark Hall Nook**. Tap **Pin on Map**, place a pin, and confirm **Use this pin**. Choose a category, attach a photo through **Photo library**, and pick an amenity and a safety rating. Add a short note and submit. The map opens with the new pin selected. Save it and show it in **Favorites**.
+5. **Profile** — Show the updated weekly goal. Edit the display name, then briefly show notification preferences, settings, and feedback. Finish on the map or Favorites.
+
+Keep one campus photo handy for step 4. Occupancy, distances, and the profile are sample data held in memory. The map is an offline campus diagram with a few simplified downtown San José landmarks and an optional fixed reference point. A typed location without a pin uses the campus center on the diagram. **Get Directions** opens a place-name search. Notification preferences and feedback are local demo interactions.
+
+## Code layout
+
+- `lib/screens/` contains the tab screens and detail routes.
+- `lib/widgets/campus_map.dart` handles the map camera, markers, and taps. `lib/widgets/campus_map_art.dart` draws the diagram in the same coordinate space as the pins.
+- `lib/data/spot_store.dart` manages shared demo state, filtering, favorites, and newly added spots.
+- `test/` covers the demo navigation, map interactions, and in-memory state.

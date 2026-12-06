@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -7,7 +8,9 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  if (!kIsWeb) {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
   SystemChrome.setSystemUIOverlayStyle(_lightStatusBar);
   runApp(const StudySpotApp());
 }
@@ -45,7 +48,18 @@ class _StudySpotAppState extends State<StudySpotApp> {
         builder: (context, child) {
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: _lightStatusBar,
-            child: child ?? const SizedBox.shrink(),
+            child:
+                !kIsWeb
+                    ? child ?? const SizedBox.shrink()
+                    : ColoredBox(
+                      color: const Color(0xFFECE7E3),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 470),
+                          child: ClipRect(child: child),
+                        ),
+                      ),
+                    ),
           );
         },
         home: const AppShell(),

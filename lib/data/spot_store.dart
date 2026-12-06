@@ -40,6 +40,7 @@ class SpotStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  // The map consumes this once so later store updates keep the current selection.
   String? takePendingSelection() {
     final id = pendingMapSpotId;
     pendingMapSpotId = null;
